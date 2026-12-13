@@ -25,7 +25,7 @@ const fmt = v => money(Math.round(v * 100) / 100);
 const el = (tag, attrs = {}, html = '') => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; };
 const ease = t => 1 - Math.pow(1 - t, 3), back = t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
-let svg, L = {}, items = {}, when = 'renewal', last = null, hintGone = false;
+let svg, L = {}, items = {}, when = 'renewal', last = null, hintGone = false, bk;
 const anims = new Set();
 const tween = (dur, fn, done) => { const a = { t0: performance.now(), dur, fn, done }; anims.add(a); return a; };
 
@@ -44,7 +44,9 @@ const anchorX = i => LAY.ax(i), railY = i => LAY.ay(i);
 function build(){
   LAY = narrowQ.matches ? LAYS.narrow : LAYS.wide; BASKET = LAY.basket;
   svg = $('stage-svg'); svg.innerHTML = ''; svg.setAttribute('viewBox', `0 0 ${LAY.w} ${LAY.h}`);
-  for (const k of ['rail', 'back', 'basket', 'front', 'hang', 'fx', 'hint']) svg.append(L[k] = el('g', {class: 'l-' + k}));
+  for (const k of ['rail', 'bk', 'hang', 'fx', 'hint']) svg.append(L[k] = el('g', {class: 'l-' + k}));
+  for (const k of ['back', 'basket', 'front']) L.bk.append(L[k] = el('g', {class: 'l-' + k}));
+  bk = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, landed: 0 };
   L.front.setAttribute('pointer-events', 'none'); L.fx.setAttribute('pointer-events', 'none'); L.hint.setAttribute('pointer-events', 'none');
   L.rail.innerHTML = art(11, () => LAY.rails.forEach(([a, b, y]) => drawRail(a, b, y)));
   L.back.innerHTML = art(12, () => drawBasketBack(BASKET.cx, BASKET.top, BASKET.w, BASKET.h));
@@ -87,41 +89,45 @@ function cut(it, t){
   // the top end springs back up to the rail
   const stub = el('g', {transform: `translate(${ax} ${ay}) rotate(${deg})`}); const sIn = el('g', {}, strArt(0, d0, 80 + i, false)); stub.append(sIn); L.hang.append(stub);
   tween(reduce ? 1 : 650, k => { const y = 1 - .82 * back(Math.min(1, k * 1.25)); sIn.setAttribute('transform', `scale(1 ${Math.max(.05, y).toFixed(3)})`); stub.setAttribute('opacity', k < .6 ? 1 : (1 - k) / .4); }, () => stub.remove());
-  // the tag and the rest of the string fall
-  const cx = ax - d0 * Math.sin(th), cy = ay + d0 * Math.cos(th), rest = it.L - d0;
-  const f = el('g'); const fs = el('g', {}, strArt(0, rest, 90 + i, true)); f.append(fs);
-  f.append(el('g', {transform: `translate(0 ${rest})`}, tagArt(s, 60 + i)));
-  L.basket.append(f);
-  const sp = { x: cx, y: cy, a: th, vx: -it.om * d0 * Math.cos(th) + (Math.random() - .5) * 120, vy: -90, va: it.om + (Math.random() - .5) * 3 };
-  refreshDefs();
-  let t0 = performance.now();
-  const fall = { t0, dur: 1e9, fn(){}, step(dt){
-    sp.vy += G * dt; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.a += sp.va * dt;
-    f.setAttribute('transform', `translate(${sp.x.toFixed(1)} ${sp.y.toFixed(1)}) rotate(${(sp.a * 180 / Math.PI).toFixed(1)})`);
-    const hy = sp.y + rest * Math.cos(sp.a);
-    if (hy > BASKET.top - 70 || performance.now() - t0 > 900){ anims.delete(fall); settle(it, f, fs, sp, rest); }
+  // the tag falls on an arc aimed at its slot, shrinking as it goes; the basket slides underneath to catch it
+  const hx = ax - it.L * Math.sin(th), hy = ay + it.L * Math.cos(th), rest = it.L - d0;
+  const f = el('g'), fs = el('g', {}, strArt(-rest, 0, 90 + i, true)); f.append(fs); f.append(el('g', {}, tagArt(s, 60 + i)));
+  L.basket.append(f); refreshDefs();
+  it.g = f; it.order = performance.now(); it.jit = (Math.random() - .5) * 16;
+  const n = slotCount(), sl = slotOf(order().indexOf(it), n), maxShift = (LAY.w - BASKET.w) / 2 + BASKET.w * .3;   // it may run part-way off the edge to make the catch
+  bk.tx = Math.max(-maxShift, Math.min(maxShift, hx - sl.x));
+  reslot();
+  const dist = Math.max(40, sl.y - hy), T = reduce ? .05 : Math.min(.72, Math.max(.4, Math.sqrt(2 * dist / G) * 1.15)), vy0 = (dist - .5 * G * T * T) / T;
+  const a0 = th * 180 / Math.PI, t0 = performance.now(), wob = (Math.random() < .5 ? -1 : 1) * (6 + Math.random() * 6);
+  it.pos = { x: hx - bk.x, y: hy - bk.y, a: a0, s: 1 };
+  const fall = { t0, dur: 1e9, fn(){}, step(){
+    const t = Math.min(T, (performance.now() - t0) / 1000), u = t / T, idx = order().indexOf(it), m = slotCount(), tg = slotOf(Math.max(0, idx), m);
+    const wx = hx + ((tg.x + bk.x) - hx) * (u * u * (3 - 2 * u)), wy = hy + vy0 * t + .5 * G * t * t;
+    it.pos.x = wx - bk.x; it.pos.y = wy + (tg.y - sl.y) * u - bk.y; it.pos.s = 1 - .54 * ease(u); it.pos.a = a0 + (it.jit - a0) * ease(u) + wob * Math.sin(u * Math.PI);
+    fs.setAttribute('opacity', Math.max(0, 1 - u * 3.5).toFixed(2)); setPos(it);
+    if (u >= 1){ anims.delete(fall); land(it, fs); }
   } };
   anims.add(fall);
   totals(); basketUI(); announce(`${s.name} dropped into the cancel basket.`);
 }
-
-function settle(it, f, fs, sp, rest){
-  // swap to a tag-only group whose origin is the hole, then ease it into its slot
-  const hx = sp.x - rest * Math.sin(sp.a), hy = sp.y + rest * Math.cos(sp.a), a0 = sp.a * 180 / Math.PI;
-  tween(160, k => fs.setAttribute('opacity', 1 - k), () => f.remove());
-  const g = el('g', {class: 'in-basket', tabindex: 0, role: 'button', 'aria-label': `${it.s.name} is in the cancel basket. Press Enter to hang it back.`}, tagArt(it.s, 60 + it.i));
+function land(it, fs){
+  fs.remove(); const g = it.g; it.state = 'basket';
+  g.setAttribute('class', 'in-basket'); g.setAttribute('tabindex', 0); g.setAttribute('role', 'button');
+  g.setAttribute('aria-label', `${it.s.name} is in the cancel basket. Press Enter to hang it back.`);
   g.addEventListener('click', () => restore(it));
   g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); restore(it); } });
-  L.basket.append(g); it.g = g; it.state = 'basket'; it.pos = { x: hx, y: hy, a: a0, s: 1 };
-  it.jit = (Math.random() - .5) * 18;
-  setPos(it); reslot(420);
+  bk.vy += 170; bk.landed = performance.now();          // the basket gives a little under the weight
+  const p0 = { ...it.pos }; tween(reduce ? 1 : 260, q => { it.pos.y = p0.y - 7 * Math.sin(q * Math.PI); setPos(it); });
+  basketUI();
 }
 const setPos = it => it.g.setAttribute('transform', `translate(${it.pos.x.toFixed(1)} ${it.pos.y.toFixed(1)}) rotate(${it.pos.a.toFixed(1)}) scale(${it.pos.s.toFixed(3)})`);
 function slotOf(k, n){ const span = Math.min(LAY.span, (n - 1) * 86), x = BASKET.cx - span / 2 + (n > 1 ? k * span / (n - 1) : 0); return { x, y: BASKET.top - 30 + (k % 2) * 6 }; }
+const order = () => Object.values(items).filter(it => it.state === 'basket' || it.state === 'fall').sort((a, b) => a.i - b.i);   // slots follow the rail, so a tag lands below where it hung
+const slotCount = () => order().length;
 function reslot(dur = 360){
-  const inB = Object.values(items).filter(it => it.state === 'basket').sort((a, b) => a.order - b.order);
+  const inB = order();
   inB.forEach((it, k) => {
-    if (it.order == null) it.order = performance.now();
+    if (it.state !== 'basket') return;
     const p0 = { ...it.pos }, sl = slotOf(k, inB.length), p1 = { x: sl.x, y: sl.y, a: it.jit, s: .46 };
     tween(reduce ? 1 : dur, q => { const e = back(q); for (const key of ['x', 'y', 'a', 's']) it.pos[key] = p0[key] + (p1[key] - p0[key]) * e; setPos(it); });
   });
@@ -129,7 +135,7 @@ function reslot(dur = 360){
 
 function restore(it){
   if (it.state !== 'basket') return;
-  it.state = 'rising'; it.order = null; const g = it.g, p0 = { ...it.pos }, p1 = { x: anchorX(it.i), y: railY(it.i) + it.L, a: 0, s: 1 };
+  it.state = 'rising'; it.order = null; const g = it.g; it.pos.x += bk.x; it.pos.y += bk.y; const p0 = { ...it.pos }, p1 = { x: anchorX(it.i), y: railY(it.i) + it.L, a: 0, s: 1 };
   L.hang.append(g); g.style.pointerEvents = 'none';
   tween(reduce ? 1 : 560, q => { const e = ease(q); for (const k of ['x', 'y', 'a', 's']) it.pos[k] = p0[k] + (p1[k] - p0[k]) * e; setPos(it); },
     () => { g.remove(); it.th = 0; it.om = 0; hang(it, .9); const str = it.g.querySelector('.str'); tween(300, k => str.setAttribute('opacity', k)); refreshDefs(); reslot(); totals(); basketUI(); });
@@ -212,6 +218,11 @@ function frame(now){
       const wind = reduce ? 0 : .28 * Math.sin(now / 1000 * .9 + it.ph) + .1 * Math.sin(now / 1000 * 1.7 + it.ph * 2);
       it.om += (-(G / it.L) * Math.sin(it.th) - 1.6 * it.om + wind) * dt; it.th += it.om * dt; place(it); }
     for (const a of [...anims]){ if (a.step){ a.step(dt); continue; } const k = Math.min(1, (now - a.t0) / a.dur); a.fn(k); if (k >= 1){ anims.delete(a); a.done && a.done(); } }
+    if (bk){ const falling = Object.values(items).some(it => it.state === 'fall');
+      if (!falling && now - bk.landed > 380) bk.tx = 0;
+      bk.vx += (90 * (bk.tx - bk.x) - 15 * bk.vx) * dt; bk.x += bk.vx * dt;
+      bk.vy += (-420 * bk.y - 16 * bk.vy) * dt; bk.y += bk.vy * dt;
+      L.bk.setAttribute('transform', `translate(${bk.x.toFixed(1)} ${bk.y.toFixed(1)})`); }
     trail = trail.filter(p => now - p[2] < 200);
     L.trail.setAttribute('d', trail.length > 1 ? 'M' + trail.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') : '');
   }
