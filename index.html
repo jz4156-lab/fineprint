@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinePrint — Case Study</title>
+<meta name="description" content="FinePrint, a Chrome extension that reads subscription terms before you pay. A case study with two playable demos.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Patrick+Hand&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="css/site.css?v=6">
+</head>
+<body>
+<svg id="mc-defs" aria-hidden="true"></svg>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg id="brandmark" viewBox="0 0 40 40" aria-hidden="true"></svg>FinePrint</a>
+    <nav aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#demo-checkout">Demo 01</a>
+      <a href="#demo-cancel">Demo 02</a>
+      <a href="#decisions">Decisions</a>
+      <a href="#build">How it works</a>
+    </nav>
+    <a class="pill sm dark" href="https://github.com/jz4156-lab/fineprint" target="_blank" rel="noopener">Source ↗</a>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div>
+      <div class="kicker">Chrome extension · Case study</div>
+      <h1>Fine<em>Print</em>.</h1>
+      <p class="lede">A browser extension that reads the subscription terms on a checkout page and puts the real commitment in front of you: what it costs a year, when it renews, and how to get out.</p>
+      <div class="cta">
+        <a class="pill dark" href="#demo-checkout">Play the two demos ↓</a>
+        <a class="pill" href="https://sophiezhang628.github.io/fineprint/" target="_blank" rel="noopener">Product site ↗</a>
+      </div>
+    </div>
+    <div class="hero-art"><svg id="hero-art" viewBox="0 0 640 520" role="img" aria-label="A hand-drawn checkout card. It says $0.01 today. A magnifying glass over the small print shows: then $49.99 every month, renews automatically."></svg></div>
+  </section>
+
+  <section class="block" id="problem">
+    <div class="sec-head">
+      <div><div class="kicker">01 · The problem</div><h2>The price you see is not the price you pay.</h2></div>
+      <p>Free trials quietly convert. Annual totals hide behind a monthly figure. The way out sits three menus deep. None of it is secret: it is all on the page, in the line nobody reads. FinePrint does not find new information. It moves the obligation from the footnote to the headline, at the one moment it can still change a decision.</p>
+    </div>
+    <div class="cols2">
+      <div class="listcard no">
+        <h3>What a checkout shows</h3>
+        <ul>
+          <li><b>"$0.01 today"</b><span>The smallest true number on the page, set the largest.</span></li>
+          <li><b>"$11.58 / month"</b><span>A yearly plan, charged once up front, quoted as a monthly figure.</span></li>
+          <li><b>"Cancel anytime"</b><span>True, as long as you find the page and say no to three offers on the way.</span></li>
+        </ul>
+      </div>
+      <div class="listcard yes">
+        <h3>What FinePrint shows instead</h3>
+        <ul>
+          <li><b>The year, in one number</b><span>Every recurring price is turned into what it costs over twelve months.</span></li>
+          <li><b>The date that matters</b><span>When the trial converts, and the last day to cancel before it does.</span></li>
+          <li><b>The sentence it came from</b><span>The exact line on the page, quoted, so you can check the reading yourself.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="demo-checkout">
+    <div class="sec-head">
+      <div><div class="kicker">02 · Demo · Detect</div><h2>Same checkout, two ways.</h2></div>
+      <p>The left page is what a shopper sees. The right is the same page with FinePrint running. They share one state, so pick a plan on either side and both change, along with the receipt for the year. The controls on the page are never moved or hidden: FinePrint only adds.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Checkout examples" id="co-tabs"></div>
+    <div class="demo">
+      <div class="demo-top"><h3 id="co-title">Free trial</h3><p id="co-desc"></p></div>
+      <div class="two">
+        <div class="col std"><span class="tag-lbl">Standard</span><div class="win" id="co-std"></div></div>
+        <div class="col fp"><span class="tag-lbl">With FinePrint</span><div class="win" id="co-fp"></div><svg class="anno" id="co-anno" aria-hidden="true"></svg></div>
+        <div class="receipt-col"><h5>The receipt for the year</h5><p id="rc-note"></p><svg id="rc-art" viewBox="0 0 340 520" role="img" aria-label="Receipt"></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="demo-cancel">
+    <div class="sec-head">
+      <div><div class="kicker">03 · Demo · Cancel</div><h2>Cut the string.</h2></div>
+      <p>Every subscription FinePrint tracks hangs from your account like a price tag. Cancelling is one gesture: drag across a string and the plan drops into the basket. Nothing ends until you confirm, and you choose whether it stops today or at the end of what you already paid for.</p>
+    </div>
+    <div class="demo rope" id="rope">
+      <div class="rope-head">
+        <h4>Subscriptions</h4>
+        <div class="tot" id="rope-tot"></div>
+        <button class="pill sm rst" id="rope-reset" type="button" hidden>Hang them all back</button>
+      </div>
+      <div class="stage" id="stage"><svg id="stage-svg" viewBox="0 0 1040 610" role="group" aria-label="Tracked subscriptions. Drag across a string to cut it, or focus a tag and press Delete."></svg></div>
+      <div class="basketbar">
+        <div class="t"><b id="bk-title">Cancel basket</b><span id="bk-sub">Cut a string to drop a plan in here</span></div>
+        <button class="pill dark" id="bk-go" type="button" disabled>Cancel all</button>
+      </div>
+      <div class="howto"><span>Mouse or finger: drag sideways across a string.</span><span>Keyboard: <kbd>Tab</kbd> to a tag, <kbd>Delete</kbd> to cut.</span><span>Changed your mind? Tap a tag in the basket to hang it back.</span></div>
+      <div class="sheet-wrap" id="sheet-wrap">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+          <div class="grab"></div>
+          <div class="minis" id="sh-minis"></div>
+          <h5 id="sh-title">Cancel 2 plans?</h5>
+          <p id="sh-text"></p>
+          <div class="seg" role="group" aria-label="When to cancel">
+            <button type="button" data-when="today" aria-pressed="false">Today</button>
+            <button type="button" data-when="renewal" aria-pressed="true">At renewal</button>
+          </div>
+          <button class="go" type="button" id="sh-go">Cancel at renewal · 2</button>
+          <button class="later" type="button" id="sh-later">Not now</button>
+          <small>FinePrint opens each cancel page and stops before the final click.</small>
+        </div>
+      </div>
+      <div class="rtoast" id="rtoast" role="status"><span class="ok">✓</span><span><span id="rt-a"></span><small id="rt-b"></small></span><button type="button" id="rt-undo">Undo</button></div>
+    </div>
+  </section>
+
+  <section class="block" id="decisions">
+    <div class="sec-head">
+      <div><div class="kicker">04 · Design decisions</div><h2>The rules it keeps.</h2></div>
+      <p>Each one is here because an earlier version broke it and the product got worse.</p>
+    </div>
+    <div class="rules">
+      <article class="rule"><div class="n">01</div><h3>The yearly number is the headline</h3><p>A monthly price is the number a checkout wants you to compare. FinePrint leads with the year, set larger than anything else in its card, because that is the size of the decision.</p><div class="why">"$9.99 a month" reads small. "$119.88 a year" reads like a choice.</div></article>
+      <article class="rule"><div class="n">02</div><h3>Show the sentence, not just the reading</h3><p>Every figure comes with the line from the page it was read from. Parsing terms is never perfect, so the evidence sits next to the claim and anything uncertain is marked with a question, not guessed.</p><div class="why">Trust comes from being checkable.</div></article>
+      <article class="rule"><div class="n">03</div><h3>Add to the page, never rearrange it</h3><p>FinePrint appears as a card beside the checkout. The merchant's buttons, prices and order stay where they were, so the page still works the way the shopper expects, with one more thing to read.</p><div class="why">Same controls, same order, one extra card.</div></article>
+      <article class="rule"><div class="n">04</div><h3>Cancelling is easy. Ending is a choice.</h3><p>Cutting a string is quick and forgiving: plans wait in a basket and can be hung back. The final step asks one real question, today or at renewal, because cancelling at renewal keeps the time already paid for.</p><div class="why">Make it as easy to leave as it was to join.</div></article>
+    </div>
+    <div class="cols2" style="margin-top:20px">
+      <div class="listcard yes"><h3>What it does</h3><ul>
+        <li><b>Reads the page you are on</b><span>Prices, billing periods, trial lengths and renewal terms, in 16 currencies.</span></li>
+        <li><b>Reminds you before the date</b><span>A notification before each trial ends or plan renews.</span></li>
+        <li><b>Walks you to the exit</b><span>Opens the merchant's cancel page and steps through it, saying no to the "please stay" offers.</span></li>
+      </ul></div>
+      <div class="listcard no"><h3>What it will not do</h3><ul>
+        <li><b>Connect to your bank</b><span>It works from the pages you visit, nothing else.</span></li>
+        <li><b>Send your data anywhere</b><span>The subscription list is stored in the browser only.</span></li>
+        <li><b>Click the final button for you</b><span>The last confirm is always yours.</span></li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="block" id="build">
+    <div class="sec-head">
+      <div><div class="kicker">05 · How it works</div><h2>Four small moments.</h2></div>
+      <p>A Manifest V3 Chrome extension with no server. Everything below runs in the browser.</p>
+    </div>
+    <div class="flow">
+      <div class="step"><div class="k">01 · BROWSE</div><h4>Stay quiet</h4><p>A content script waits on every page and does nothing until it finds a price next to a billing period.</p></div>
+      <div class="step"><div class="k">02 · READ</div><h4>Parse the terms</h4><p>Prices, currencies and periods ("<code>/mo</code>", "<code>per year</code>", "<code>after 7 days</code>") are matched and turned into one yearly figure.</p></div>
+      <div class="step"><div class="k">03 · TRACK</div><h4>Save locally</h4><p>A saved plan goes into <code>chrome.storage</code>. A service worker sets alarms for each trial end and renewal.</p></div>
+      <div class="step"><div class="k">04 · LEAVE</div><h4>Cancel assist</h4><p>From the dashboard, FinePrint opens the merchant's cancel flow and guides each step, stopping before the final confirm.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="reflection">
+    <div class="sec-head">
+      <div><div class="kicker">06 · Reflection</div><h2>What I would do next.</h2></div>
+      <div class="prose">
+        <p class="todo">Write two or three short paragraphs here: what you learned from testing it with people, a decision you would reverse, and what you would measure if it shipped (for example, the share of trials cancelled before they convert).</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>FinePrint is a product concept. The merchants in the demos (PixelMuse AI, StreamNest, FitPulse, Daily Ledger, Cloudbox, Wordly) are made up, and so are their prices.</p>
+  </footer>
+</main>
+
+<script>const LIT = {}, ALT = {};</script>
+<script src="vendor/minicharts/engine.js?v=6"></script>
+<script src="js/draw.js?v=6"></script>
+<script src="js/checkout.js?v=6"></script>
+<script src="js/rope.js?v=6"></script>
+</body>
+</html>
