@@ -58,8 +58,6 @@ h1 em{font-style:normal;color:var(--red)}
 @media (max-width:920px){.hero{grid-template-columns:1fr;padding-top:40px}.spec{grid-template-columns:repeat(2,1fr)}.spec div:nth-child(2){border-right:0}.spec div:nth-child(-n+2){border-bottom:1px dashed var(--line)}}
 
 /* placeholders the owner must fill in */
-.todo{background:linear-gradient(transparent 55%,#ffe58a 55%);padding:0 2px;border-radius:2px}
-.todo::before{content:"✎ ";color:var(--red)}
 
 /* sections */
 section.block{padding:72px 0 0;border-top:1px dashed #c9bda5;margin-top:72px}
