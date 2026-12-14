@@ -223,3 +223,8 @@ footer.foot p{margin:0 0 6px;max-width:70ch}
 .film{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:12px}
 .film video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;background:#e9e2d3}
 @media (max-width:640px){.film{padding:6px}}
+
+/* early-cancel warnings */
+.fp-card .row.warn span,.fp-card .row.warn b{color:var(--red)}
+.sheet p .early{display:block;margin-top:8px;font:400 19px/1.25 var(--hand);color:var(--red)}
+.rule.wide{grid-column:1/-1}

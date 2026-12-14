@@ -51,6 +51,11 @@ const ICON = {
     wash(l, '#cfe0d4'); wash(r, '#e5efe7'); lid(l, 1); lid(r, 1);
     rule([[[x+5,y+13],[x+11,y+14]],[[x+5,y+17],[x+11,y+18]],[[x+17,y+14],[x+23,y+13]],[[x+17,y+18],[x+23,y+17]]], '#7f8c84', .8);
   },
+  bag(x, y){ // RideClub: a delivery bag
+    const b = rrect(x+4, y+10, 22, 17, 3); wash(b, '#a0cab4'); lid(b, 1.1);
+    ink([[x+10,y+10],[x+10,y+5],[x+20,y+5],[x+20,y+10]], 1.1);
+    ink([[x+9,y+17],[x+21,y+17]], 1);
+  },
   tag(x, y){ // FinePrint's own mark: a tag on a string
     const t = [[x+9,y+6],[x+19,y+6],[x+24,y+11],[x+24,y+27],[x+4,y+27],[x+4,y+11]]; wash(t, '#f2e9d6'); lid(t, 1.2);
     const o = oval(x+14, y+11, 2.6); flat(o, FP.red); ink([[x+14,y+11],[x+14,y+1]], 1.1);

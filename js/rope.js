@@ -3,7 +3,7 @@
    until the sheet is confirmed, and every step can be undone. */
 (() => {
 const SUBS = [
-  { id: 'pm', name: 'PixelMuse AI', icon: 'brush', price: 49.99, per: 'mo', when: 'Trial ends Dec 15', ends: 'Dec 15', urgent: true, ring: '#c9b8e6', L: 150 },
+  { id: 'pm', name: 'PixelMuse AI', icon: 'brush', price: 49.99, per: 'mo', when: 'Trial ends Dec 15', ends: 'Dec 15', lastDay: 'Dec 14', early: true, urgent: true, ring: '#c9b8e6', L: 150 },
   { id: 'sn', name: 'StreamNest', icon: 'tv', price: 14.99, per: 'mo', when: 'Renews Dec 21', ends: 'Dec 21', ring: '#bcccdb', L: 250 },
   { id: 'cb', name: 'Cloudbox', icon: 'cloud', price: 2.99, per: 'mo', when: 'Renews Dec 28', ends: 'Dec 28', ring: '#d8e4ee', L: 118 },
   { id: 'fp', name: 'FitPulse', icon: 'dumbbell', price: 29.99, per: 'mo', when: 'Renews Jan 2', ends: 'Jan 2', ring: '#e8b4a6', L: 205 },
@@ -160,9 +160,12 @@ function sheetText(){
   const b = inBasket(), n = b.length, save = b.reduce((a, s) => a + yearOf(s), 0);
   $('sh-title').textContent = `Cancel ${n} plan${n > 1 ? 's' : ''}?`;
   const dates = b.slice(0, 2).map(s => `${s.name} on ${s.ends}`).join(', ') + (n > 2 ? `, and ${n - 2} more` : '');
+  const early = b.filter(s => s.early), en = early.map(s => s.name).join(' and ');
   $('sh-text').innerHTML = when === 'renewal'
     ? `You'd save <b>${fmt(save)}</b> a year. Each plan keeps running until it renews: ${dates}.`
-    : `You'd save <b>${fmt(save)}</b> a year. They end right now, so any time you already paid for is lost.`;
+      + (early.length ? `<span class="early">${en} ends the moment you cancel, so FinePrint cancels it for you on ${early[0].lastDay}, the day before the charge.</span>` : '')
+    : `You'd save <b>${fmt(save)}</b> a year. They end right now, so any time you already paid for is lost.`
+      + (early.length ? `<span class="early">${en}: the free days go too. Its terms end the trial the moment you cancel.</span>` : '');
   $('sh-go').textContent = `Cancel ${when === 'renewal' ? 'at renewal' : 'today'} · ${n}`;
   document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.when === when));
   $('sh-minis').innerHTML = b.slice(0, 5).map(s => `<svg viewBox="0 0 50 54">${art(200 + SUBS.indexOf(s), () => { const r = rrect(5, 6, 40, 40, 11); softShadow(r, 2, 3, .14); wash(r, s.ring); lid(r, 1.2); ICON[s.icon](11, 11); })}</svg>`).join('');

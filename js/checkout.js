@@ -42,7 +42,20 @@ const SCEN = [
            fine: ['', '$15.99 is charged every month on the 13th', ' until you cancel. Cancel anytime from your account.'],
            lines: monthly(11, 13, Array(12).fill(15.99)), when: 'in the first year', ring: 'every month',
            rows: [['Renews', 'Monthly · automatic'], ['Next charge', 'Jan 13'], ['Cancel', 'Anytime, online']],
-           stdToast: 'Thanks for subscribing!', fpToast: 'Saved. FinePrint will remind you before each renewal.' } } }
+           stdToast: 'Thanks for subscribing!', fpToast: 'Saved. FinePrint will remind you before each renewal.' } } },
+  { id: 'early', tab: 'Trial that ends early', icon: 'bag', merchant: 'RideClub', logo: '#4f8a72', mono: 'RC', url: 'rideclub.app/join',
+    desc: 'A free month that is gone the moment you cancel it.', title: 'Try RideClub free for a month',
+    plans: {
+      a: { label: 'Monthly', small: '$9.99 / mo after trial', big: 'Free', bigSub: 'for 1 month, then $9.99/month', go: 'Start free month',
+           fine: ['Renews at $9.99/month on Jan 13 until you cancel. ', 'If you cancel during your free trial, your membership ends immediately', ' and member benefits stop that day.'],
+           lines: [['Dec 13 TRIAL', 0], ...monthly(0, 13, Array(11).fill(9.99))], when: 'in the first year', ring: 'until you cancel',
+           rows: [['Trial ends', 'Wed, Jan 13'], ['Cancel early', 'Benefits end that day', 'warn'], ['Keep the month', 'Cancel on Jan 12']],
+           stdToast: 'Welcome! Your free month starts today.', fpToast: 'Saved. FinePrint will remind you on Jan 11, so you keep the whole month.' },
+      b: { label: 'Yearly', small: '$95.88 / yr after trial', big: 'Free', bigSub: 'for 1 month, then $95.88/year', go: 'Start free month',
+           fine: ['Renews at $95.88/year on Jan 13 until you cancel. ', 'If you cancel during your free trial, your membership ends immediately', ' and member benefits stop that day.'],
+           lines: [['Dec 13 TRIAL', 0], ['Jan 13 YEAR', 95.88]], when: 'in the first year', ring: 'until you cancel',
+           rows: [['Trial ends', 'Wed, Jan 13'], ['Cancel early', 'Benefits end that day', 'warn'], ['Keep the month', 'Cancel on Jan 12']],
+           stdToast: 'Welcome! Your free month starts today.', fpToast: 'Saved. FinePrint will remind you on Jan 11, so you keep the whole month.' } } }
 ];
 
 const st = { s: 0, p: 'a', saved: false };
@@ -58,7 +71,7 @@ function pageHTML(side){
     <div class="fp-card" aria-label="FinePrint card">
       <div class="hd"><svg viewBox="0 0 30 30" class="mk"></svg>FinePrint<em>● terms found</em></div>
       <div class="pay"><strong>${yearMoney(total(P))}</strong><span>${P.when}</span></div>
-      ${P.rows.map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join('')}
+      ${P.rows.map(([a, b, c]) => `<div class="row${c ? ' ' + c : ''}"><span>${a}</span><b>${b}</b></div>`).join('')}
       <q>${P.fine[1]}</q>
       <div class="acts"><button type="button" data-act="track" class="${st.saved ? 'on' : ''}">${st.saved ? 'Tracking ✓' : 'Track it'}</button><button type="button" data-act="why">Why this number?</button></div>
     </div>` : '';
