@@ -218,3 +218,8 @@ footer.foot p{margin:0 0 6px;max-width:70ch}
   .hero{padding-top:40px;gap:32px}
   .rule{padding:20px}
 }
+
+/* video */
+.film{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:12px}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;background:#e9e2d3}
+@media (max-width:640px){.film{padding:6px}}
